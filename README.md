@@ -180,3 +180,4 @@ See `QUICK_START_APPS.md` for the fastest path to building native apps.
 | Linux Desktop | ✅ Ready | DESKTOP_APP_GUIDE.md |
 | iOS Mobile | ✅ Ready | MOBILE_APP_GUIDE.md |
 | Android Mobile | ✅ Ready | MOBILE_APP_GUIDE.md |
+# BQFC
