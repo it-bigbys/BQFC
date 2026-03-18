@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Monitoring System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <h2>Admin Panel</h2>
+            <nav>
+                <a href="#" class="nav-link active" data-section="overview">Overview</a>
+                <a href="#" class="nav-link admin-only" data-section="users">Manage Users</a>
+                <a href="#" class="nav-link" data-section="tasks">Tasks</a>
+                <a href="#" class="nav-link" data-section="chat">Chat</a>
+                <a href="#" class="nav-link admin-only" data-section="monitoring">Monitoring</a>
+                <a href="#" class="nav-link user-only" data-section="profile">My Profile</a>
+            </nav>
+            <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+        </aside>
+        <main class="main-content">
+            <header class="dashboard-header">
+                <h1 id="sectionTitle">Overview</h1>
+                <div class="user-info">
+                    <span id="currentUser">Admin</span>
+                </div>
+            </header>
+            
+            <section id="overview" class="section active">
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <p class="stat-number" id="totalUsers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Active Tasks</h3>
+                        <p class="stat-number" id="activeTasks">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Departments</h3>
+                        <p class="stat-number">5</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="users" class="section">
+                <button class="btn" id="addUserBtn">Add User</button>
+                <div id="userList" class="user-list"></div>
+                
+                <div id="userModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h2 id="userModalTitle">Add User</h2>
+                        <form id="userForm">
+                            <input type="hidden" id="userId">
+                            <div class="form-group">
+                                <label for="userName">Name</label>
+                                <input type="text" id="userName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userEmail">Email</label>
+                                <input type="email" id="userEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userUsername">Username</label>
+                                <input type="text" id="userUsername" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="userPassword">Password <small id="passwordHint">(leave blank to keep current)</small></label>
+                                <input type="password" id="userPassword" minlength="6">
+                            </div>
+                            <div class="form-group">
+                                <label for="userDesignation">Designation</label>
+                                <select id="userDesignation" required>
+                                    <option value="">Select Designation</option>
+                                    <option value="HR">HR</option>
+                                    <option value="Exec Secretary">Exec Secretary</option>
+                                    <option value="IT">IT</option>
+                                    <option value="AIM">AIM</option>
+                                    <option value="Finance">Finance</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" id="canMonitor">
+                                    Can Monitor
+                                </label>
+                            </div>
+                            <button type="submit" class="btn">Save User</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tasks" class="section">
+                <button class="btn" id="addTaskBtn">Assign Task</button>
+                <div id="taskList" class="task-list"></div>
+                
+                <div id="taskModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h2>Assign Task</h2>
+                        <form id="taskForm">
+                            <div class="form-group">
+                                <label for="taskTitle">Task Title</label>
+                                <input type="text" id="taskTitle" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskDescription">Description</label>
+                                <textarea id="taskDescription" rows="3" required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="assignTo">Assign To</label>
+                                <select id="assignTo" required>
+                                    <option value="">Select User</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskPriority">Priority</label>
+                                <select id="taskPriority" required>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn">Assign Task</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <section id="monitoring" class="section">
+                <h2>Activity Monitor</h2>
+                <div id="monitoringList" class="monitoring-list"></div>
+            </section>
+
+            <section id="profile" class="section">
+                <div class="user-list">
+                    <h2>My Profile</h2>
+                    <form id="profileForm">
+                        <div class="form-group" style="text-align:center;margin-bottom:30px">
+                            <div class="profile-picture-container">
+                                <img id="profilePicturePreview" src="" alt="Profile Picture" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:4px solid var(--primary);display:none">
+                                <div id="profilePicturePlaceholder" style="width:150px;height:150px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:white;font-size:3em;font-weight:bold;margin:0 auto"></div>
+                            </div>
+                            <input type="file" id="profilePictureInput" accept="image/*" style="display:none">
+                            <button type="button" class="btn" onclick="document.getElementById('profilePictureInput').click()" style="margin-top:15px">Change Picture</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileName">Name</label>
+                            <input type="text" id="profileName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail">Email</label>
+                            <input type="email" id="profileEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileUsername">Username</label>
+                            <input type="text" id="profileUsername" readonly style="background:#f5f5f5">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileDesignation">Designation</label>
+                            <input type="text" id="profileDesignation" readonly style="background:#f5f5f5">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileCurrentPassword">Current Password</label>
+                            <input type="password" id="profileCurrentPassword">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileNewPassword">New Password <small>(leave blank to keep current)</small></label>
+                            <input type="password" id="profileNewPassword" minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileConfirmPassword">Confirm New Password</label>
+                            <input type="password" id="profileConfirmPassword" minlength="6">
+                        </div>
+                        <button type="submit" class="btn">Update Profile</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="chat" class="section">
+                <div class="chat-container">
+                    <div class="chat-sidebar">
+                        <div class="chat-sidebar-header">
+                            <h3>Messages</h3>
+                            <input type="text" id="chatSearchInput" placeholder="Search users or chats..." style="width:100%;padding:12px;border:2px solid var(--border);border-radius:12px;margin-bottom:15px">
+                            <button class="btn" id="createGroupBtn" style="width:100%;margin-top:0">Create Group Chat</button>
+                        </div>
+                        <div class="chat-list" id="chatList"></div>
+                        <div class="user-search-results" id="userSearchResults" style="display:none"></div>
+                    </div>
+                    <div class="chat-main">
+                        <div class="chat-header" id="chatHeader">
+                            <div class="chat-empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                <h3>Select a chat</h3>
+                                <p>Choose a conversation from the sidebar to start messaging</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Chat Options Menu -->
+                        <div id="chatOptionsMenu" class="chat-options-menu" style="display:none">
+                            <div class="chat-options-item" onclick="viewChatInfo()">
+                                <span class="chat-option-icon">ℹ️</span>
+                                <span>Chat Info</span>
+                            </div>
+                            <div class="chat-options-item" onclick="searchInChat()">
+                                <span class="chat-option-icon">🔍</span>
+                                <span>Search Messages</span>
+                            </div>
+                            <div class="chat-options-item" onclick="muteChat()">
+                                <span class="chat-option-icon">🔕</span>
+                                <span>Mute Notifications</span>
+                            </div>
+                            <div class="chat-options-item" onclick="clearChatHistory()">
+                                <span class="chat-option-icon">🗑️</span>
+                                <span>Clear Chat</span>
+                            </div>
+                            <div class="chat-options-item danger" onclick="deleteChat()">
+                                <span class="chat-option-icon">❌</span>
+                                <span>Delete Chat</span>
+                            </div>
+                        </div>
+                        <div class="chat-messages" id="chatMessages">
+                            <div class="chat-empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                <h3>No chat selected</h3>
+                                <p>Select a conversation to view messages</p>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <div class="chat-input-actions">
+                                <button class="chat-action-btn" title="Attach Image" onclick="attachImage()">�️</button>
+                                <button class="chat-action-btn" title="Attach File" onclick="attachFile()">📎</button>
+                                <button class="chat-action-btn" title="Voice Message" onclick="recordVoice()">🎤</button>
+                                <button class="chat-action-btn" title="Send Location" onclick="shareLocation()">📍</button>
+                            </div>
+                            <div class="chat-input-wrapper">
+                                <button class="chat-input-btn" title="Emoji" onclick="toggleEmojiPicker()">😊</button>
+                                <input type="text" id="chatInput" placeholder="Type a message..." disabled>
+                                <button class="chat-input-btn" title="Formatting" onclick="toggleFormatting()">
+                                    <strong>B</strong>
+                                </button>
+                            </div>
+                            <button class="chat-send-btn" id="sendMessageBtn" disabled>➤</button>
+                        </div>
+                        
+                        <!-- Emoji Picker -->
+                        <div id="emojiPicker" class="emoji-picker" style="display:none">
+                            <div class="emoji-picker-header">
+                                <span class="emoji-category active" data-category="smileys">😊</span>
+                                <span class="emoji-category" data-category="gestures">👋</span>
+                                <span class="emoji-category" data-category="objects">⚽</span>
+                                <span class="emoji-category" data-category="symbols">❤️</span>
+                            </div>
+                            <div class="emoji-picker-content" id="emojiPickerContent"></div>
+                        </div>
+                        
+                        <!-- Formatting Toolbar -->
+                        <div id="formattingToolbar" class="formatting-toolbar" style="display:none">
+                            <button class="format-btn" onclick="formatText('bold')" title="Bold"><strong>B</strong></button>
+                            <button class="format-btn" onclick="formatText('italic')" title="Italic"><em>I</em></button>
+                            <button class="format-btn" onclick="formatText('strike')" title="Strikethrough"><s>S</s></button>
+                            <button class="format-btn" onclick="formatText('code')" title="Code">&lt;/&gt;</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="createGroupModal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h2>Create Group Chat</h2>
+                        <form id="createGroupForm">
+                            <div class="form-group">
+                                <label for="groupName">Group Name</label>
+                                <input type="text" id="groupName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Select Members</label>
+                                <input type="text" id="groupMemberSearch" placeholder="Search members..." style="width:100%;padding:10px;border:2px solid var(--border);border-radius:8px;margin-bottom:10px">
+                                <div id="groupMembersList" style="max-height:300px;overflow-y:auto"></div>
+                            </div>
+                            <button type="submit" class="btn">Create Group</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="api.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

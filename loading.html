@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FDB913 0%, #8B1A1A 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+        
+        .loading-container {
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .message {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .error {
+            background: rgba(255,0,0,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            max-width: 500px;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-container">
+        <div class="logo">Bigby's Monitoring</div>
+        <div class="spinner"></div>
+        <div class="message">Starting application...</div>
+        <div class="status" id="status">Initializing server...</div>
+        <div id="error" class="error" style="display: none;"></div>
+    </div>
+    
+    <script>
+        let attempts = 0;
+        const maxAttempts = 10;
+        
+        function checkServer() {
+            attempts++;
+            document.getElementById('status').textContent = `Connecting to server... (${attempts}/${maxAttempts})`;
+            
+            fetch('http://localhost:3000/api/stats', {
+                method: 'GET',
+                headers: { 'Authorization': 'Bearer invalid' }
+            })
+            .then(response => {
+                // Even 401 means server is running
+                if (response.status === 401 || response.status === 200) {
+                    document.getElementById('status').textContent = 'Server ready! Redirecting...';
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 500);
+                } else {
+                    throw new Error('Server not ready');
+                }
+            })
+            .catch(error => {
+                if (attempts < maxAttempts) {
+                    setTimeout(checkServer, 1000);
+                } else {
+                    document.getElementById('status').textContent = 'Failed to connect to server';
+                    document.getElementById('error').style.display = 'block';
+                    document.getElementById('error').innerHTML = `
+                        <strong>Connection Error</strong><br>
+                        Could not connect to the backend server.<br><br>
+                        Please try:<br>
+                        1. Restart the application<br>
+                        2. Check if port 3000 is available<br>
+                        3. Run as administrator
+                    `;
+                }
+            });
+        }
+        
+        // Start checking after 1 second
+        setTimeout(checkServer, 1000);
+    </script>
+</body>
+</html>
